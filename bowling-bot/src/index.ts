@@ -12,6 +12,9 @@ import {
   ButtonInteraction,
   ModalSubmitInteraction,
   PermissionFlagsBits,
+  REST,
+  Routes,
+  SlashCommandBuilder,
 } from 'discord.js';
 import dotenv from 'dotenv';
 import {
@@ -500,11 +503,72 @@ async function cancelSession(interaction: ChatInputCommandInteraction) {
   });
 }
 
-// Initialize database and login
+// Command definitions
+const commands = [
+  new SlashCommandBuilder()
+    .setName('startprediction')
+    .setDescription('Start a bowling score prediction session')
+    .addUserOption(option =>
+      option
+        .setName('bowler')
+        .setDescription('The person bowling')
+        .setRequired(true)
+    ),
+  
+  new SlashCommandBuilder()
+    .setName('endsession')
+    .setDescription('End the prediction session and announce the winner')
+    .addIntegerOption(option =>
+      option
+        .setName('score')
+        .setDescription('Final bowling score (total of 3 games)')
+        .setRequired(true)
+        .setMinValue(0)
+        .setMaxValue(900)
+    )
+    .addAttachmentOption(option =>
+      option
+        .setName('photo')
+        .setDescription('Photo proof of the score')
+        .setRequired(false)
+    ),
+
+  new SlashCommandBuilder()
+    .setName('leaderboard')
+    .setDescription('View the prediction leaderboard'),
+
+  new SlashCommandBuilder()
+    .setName('mystats')
+    .setDescription('View your personal prediction stats'),
+
+  new SlashCommandBuilder()
+    .setName('guesses')
+    .setDescription('View all guesses for the current session'),
+
+  new SlashCommandBuilder()
+    .setName('cancelsession')
+    .setDescription('Cancel the current prediction session without a winner'),
+];
+
+// Initialize database, register commands, and login
 async function start() {
   console.log('Initializing database...');
   await initDatabase();
   console.log('Database ready!');
+
+  // Register global commands
+  console.log('Registering global commands...');
+  const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN!);
+  try {
+    await rest.put(
+      Routes.applicationCommands(process.env.CLIENT_ID!),
+      { body: commands.map(c => c.toJSON()) }
+    );
+    console.log('Global commands registered!');
+  } catch (error) {
+    console.error('Failed to register commands:', error);
+  }
+
   await client.login(process.env.DISCORD_TOKEN);
 }
 
