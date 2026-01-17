@@ -1,0 +1,23 @@
+{
+  "name": "bowling-prediction-bot",
+  "version": "1.0.0",
+  "description": "Discord bot for bowling score predictions",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "register": "ts-node src/register-commands.ts"
+  },
+  "dependencies": {
+    "sql.js": "^1.10.2",
+    "discord.js": "^14.14.1",
+    "dotenv": "^16.4.1"
+  },
+  "devDependencies": {
+    "@types/sql.js": "^1.4.9",
+    "@types/node": "^20.11.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}
